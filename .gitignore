@@ -1,0 +1,13 @@
+*.exe
+*.log
+*.db
+*.sock
+*.zip
+.env*
+/data/
+/work/
+/config.yaml
+/profiles/
+/override/
+*.local.yaml
+*.local.toml

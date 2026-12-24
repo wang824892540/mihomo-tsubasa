@@ -1,0 +1,20 @@
+mixed-port: 17891
+allow-lan: false
+mode: rule
+tun:
+  enable: false
+proxies:
+  - name: Native-Test
+    type: tsubasa
+    server: example.invalid
+    port: 15300
+    password: "REPLACE_ME"
+    mtu: 1452
+    paths: 4
+    udp: true
+    fec: {enabled: true, gen: 16, min: 1, target: 0.001, harq: true}
+    obfs: {enabled: true, prefix: tls}
+rules:
+  - MATCH,Native-Test
+
+
