@@ -1,12 +1,54 @@
-# Mihomo + Tsubasa 实验版
-2026-12-24，为个人非商业研究构建。未经额外授权不要共享或公开分发。本包没有 Clash Party 界面、订阅或可用密码。
-基于 Mihomo v1.19.24 与 Tsubasa v1.310.34。保留两份许可及 Tsubasa NOTICE。修改 Mihomo 的 adapter/parser.go、constant/adapters.go、go.mod、go.sum，新增 adapter/outbound/tsubasa*.go；归档排除上游 .github 自动化目录。
-在源码目录下使用 Windows PowerShell 和 Go 1.27.3
-    cd mihomo-1.19.24
-    $env:CGO_ENABLED='0'
-    go test -mod=readonly ./adapter/outbound -run TestTsubasa
-    go build -trimpath -buildvcs=false -mod=readonly -ldflags '-s -w' -o ../mihomo.exe .
-模块下载需要网络。预编译包只包含内核及示例与许可。将 tsubasa.example.yaml 复制为 config.local.yaml，在本机填写服务器和密码，按实际情况调整端口等参数。请勿将实际配置提交到 Git。
-    .\mihomo.exe -t -d . -f .\config.local.yaml
-    .\mihomo.exe -d . -f .\config.local.yaml
-本机回环 17891，无身份验证。需要对端支持 streams 及 datagrams。UDP 每个关联最多 64 个目标，不提供分片回退。未经 TUN、长时稳定性或休眠恢复验证。独立示例仅测试原生出站，不包含订阅规则。
+# Tsubasa for Mihomo — Clean Upstream Adapter
+
+This branch is rebuilt from the initial native Mihomo adapter commit (`5642307`) and synced to official Tsubasa Go module `v1.312.25`. It intentionally contains no custom recovery, fast-FEC, fast-recovery, tunnel-DNS cache, privacy log, guard group, DPAPI, or custom server patches.
+
+## Supported proxy fields
+
+```yaml
+proxies:
+  - name: Tsubasa-JP
+    type: tsubasa
+    server: jp.nanoo.uk
+    port: 15300
+    password: "your-password"
+    udp: true
+    mtu: 1452
+    paths: 4
+    fec:
+      enabled: true
+      gen: 16
+      min: 1
+      target: 0.001
+      harq: true
+    obfs:
+      enabled: true
+      prefix: tls
+```
+
+Fields such as `fast-fec`, `fast-recovery`, `cc`, `warmup`, `keepalive`, `tunnel-dns`, `password-dpapi`, `privacy-logs` and `guard-group` are not part of this clean adapter. Do not include them in a profile used with this build.
+
+## Build
+
+Requires Go 1.27.5 or newer. Run PowerShell from this directory:
+
+```powershell
+.\Build.ps1
+```
+
+This builds `mihomo.exe` with version label `v1.19.24-tsubasa.312.25` and tests the adapter package.
+
+Build the official Linux ARM64 server binary with:
+
+```powershell
+.\Build-Server.ps1
+```
+
+The resulting `tsubasa-tun-arm64` is built from the unmodified official `v1.312.25` source. For multiple devices, use the official server flag `-multi`. Wire disguise is selected by the client; the new server automatically responds to the received disguise and does not require `-obfs` or `-look`.
+
+## Verification scope
+
+- Adapter tests pass against Tsubasa `v1.312.25`.
+- Clean Windows client was tested through three successful HTTPS requests against the existing v310.34 Japanese service.
+- Official source is used as-is; only project build metadata and this documentation are local changes.
+
+Licenses remain in `mihomo-1.19.24` and `tsubasa-1.312.25`. Personal noncommercial use only; do not redistribute publicly.

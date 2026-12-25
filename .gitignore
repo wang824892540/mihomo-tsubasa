@@ -11,3 +11,4 @@
 /override/
 *.local.yaml
 *.local.toml
+tsubasa-tun-arm64
