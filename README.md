@@ -52,3 +52,27 @@ The resulting `tsubasa-tun-arm64` is built from the unmodified official `v1.312.
 - Official source is used as-is; only project build metadata and this documentation are local changes.
 
 Licenses remain in `mihomo-1.19.24` and `tsubasa-1.312.25`. Personal noncommercial use only; do not redistribute publicly.
+
+## Official multi-server addresses
+
+The adapter maps an optional `servers` list directly to the official relay client. It does not implement its own switching:
+
+```yaml
+proxies:
+  - name: Tsubasa-Auto
+    type: tsubasa
+    password: "shared server password"
+    udp: true
+    mtu: 1452
+    paths: 4
+    servers:
+      - server: jp.nanoo.uk
+        port: 15300
+      - server: us.nanoo.uk
+        port: 15300
+    fec: {enabled: true, gen: 16, min: 1, target: 0.001, harq: true}
+    obfs: {enabled: true, prefix: tls}
+```
+
+All addresses share one password. Legacy `server` + `port` remains supported when `servers` is omitted. Official failover runs after an initial session exists and switches when the active server's paths are all silent under traffic. Put a normally reachable server first; the official client does not use a later address to establish its very first session when the first address is unreachable from startup.
+

@@ -12,15 +12,21 @@ import (
 	"time"
 )
 
+type TsubasaServerOption struct {
+	Server string `proxy:"server"`
+	Port   int    `proxy:"port"`
+}
+
 type TsubasaOption struct {
 	BasicOption
-	Name     string `proxy:"name"`
-	Server   string `proxy:"server"`
-	Port     int    `proxy:"port"`
-	Password string `proxy:"password"`
-	UDP      bool   `proxy:"udp,omitempty"`
-	MTU      int    `proxy:"mtu,omitempty"`
-	Paths    int    `proxy:"paths,omitempty"`
+	Name     string                `proxy:"name"`
+	Server   string                `proxy:"server,omitempty"`
+	Port     int                   `proxy:"port,omitempty"`
+	Servers  []TsubasaServerOption `proxy:"servers,omitempty"`
+	Password string                `proxy:"password"`
+	UDP      bool                  `proxy:"udp,omitempty"`
+	MTU      int                   `proxy:"mtu,omitempty"`
+	Paths    int                   `proxy:"paths,omitempty"`
 	FEC      struct {
 		Enabled bool    `proxy:"enabled,omitempty"`
 		Gen     int     `proxy:"gen,omitempty"`
@@ -54,12 +60,32 @@ type Tsubasa struct {
 	pending chan struct{}
 	failure error
 	retry   time.Time
+	servers []string
 }
 
 func NewTsubasa(o TsubasaOption) (*Tsubasa, error) {
 
-	if o.Server == "" || o.Port < 1 || o.Port > 65535 || o.Password == "" {
-		return nil, errors.New("invalid tsubasa endpoint or missing password")
+	if o.Password == "" {
+		return nil, errors.New("missing tsubasa password")
+	}
+	candidates := o.Servers
+	if len(candidates) == 0 {
+		candidates = []TsubasaServerOption{{Server: o.Server, Port: o.Port}}
+	}
+	var endpoints []string
+	seen := make(map[string]bool)
+	for _, candidate := range candidates {
+		if candidate.Server == "" || candidate.Port < 1 || candidate.Port > 65535 {
+			return nil, errors.New("invalid tsubasa endpoint")
+		}
+		endpoint := net.JoinHostPort(candidate.Server, strconv.Itoa(candidate.Port))
+		if !seen[endpoint] {
+			seen[endpoint] = true
+			endpoints = append(endpoints, endpoint)
+		}
+	}
+	if len(endpoints) == 0 {
+		return nil, errors.New("missing tsubasa server")
 	}
 	if o.MTU == 0 {
 		o.MTU = 1452
@@ -86,14 +112,37 @@ func NewTsubasa(o TsubasaOption) (*Tsubasa, error) {
 		return nil, err
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Tsubasa{Base: NewBase(BaseOption{Name: o.Name, Addr: net.JoinHostPort(o.Server, strconv.Itoa(o.Port)), Type: C.Tsubasa, UDP: o.UDP, ProviderName: o.ProviderName}), cfg: cfg, ctx: ctx, cancel: cancel}, nil
+	return &Tsubasa{Base: NewBase(BaseOption{Name: o.Name, Addr: endpoints[0], Type: C.Tsubasa, UDP: o.UDP, ProviderName: o.ProviderName}), cfg: cfg, ctx: ctx, cancel: cancel, servers: endpoints}, nil
 }
 
 func (t *Tsubasa) connect(done chan struct{}) {
 	var c *relay.Client
-	addr, err := resolveUDPAddr(t.ctx, "udp", t.Addr(), C.IPv4Prefer)
-	if err == nil && t.ctx.Err() == nil {
-		c = relay.NewPacketClient(idlePackets{}, []*net.UDPAddr{addr}, t.cfg, 15*time.Second)
+	var addrs []*net.UDPAddr
+	var err error
+	for _, endpoint := range t.servers {
+		var addr *net.UDPAddr
+		addr, err = resolveUDPAddr(t.ctx, "udp", endpoint, C.IPv4Prefer)
+		if err != nil {
+			continue
+		}
+		duplicate := false
+		for _, existing := range addrs {
+			if existing.String() == addr.String() {
+				duplicate = true
+				break
+			}
+		}
+		if !duplicate {
+			addrs = append(addrs, addr)
+		}
+	}
+	if len(addrs) == 0 && err == nil {
+		err = errors.New("tsubasa: no resolved server addresses")
+	}
+	if len(addrs) > 0 && t.ctx.Err() == nil {
+		err = nil
+		// The official relay client owns all multi-server failover decisions.
+		c = relay.NewPacketClient(idlePackets{}, addrs, t.cfg, 15*time.Second)
 		err = c.Start(t.ctx)
 	}
 	t.mu.Lock()
