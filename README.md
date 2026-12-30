@@ -1,6 +1,6 @@
 # Tsubasa for Mihomo — Clean Upstream Adapter
 
-This branch is rebuilt from the initial native Mihomo adapter commit (`5642307`) and synced to official Tsubasa Go module `v1.313.05`. It intentionally contains no custom recovery, fast-FEC, fast-recovery, tunnel-DNS cache, privacy log, guard group, DPAPI, or custom server patches.
+This branch is rebuilt from the initial native Mihomo adapter commit (`5642307`) and synced to official Tsubasa Go module `v1.313.71`. It intentionally contains no custom recovery, fast-FEC, fast-recovery, tunnel-DNS cache, privacy log, guard group, DPAPI, or custom server patches.
 
 ## Supported proxy fields
 
@@ -43,15 +43,15 @@ Build the official Linux ARM64 server binary with:
 .\Build-Server.ps1
 ```
 
-The resulting `tsubasa-tun-arm64` is built from the unmodified official `v1.313.05` source. For multiple devices, use the official server flag `-multi`. Wire disguise is selected by the client; the new server automatically responds to the received disguise and does not require `-obfs` or `-look`.
+The resulting `tsubasa-tun-arm64` is built from the unmodified official `v1.313.71` source. For multiple devices, use the official server flag `-multi`. Wire disguise is selected by the client; the new server automatically responds to the received disguise and does not require `-obfs` or `-look`.
 
 ## Verification scope
 
-- Adapter tests pass against Tsubasa `v1.313.05`.
+- Adapter tests pass against Tsubasa `v1.313.71`.
 - Clean Windows client was tested through three successful HTTPS requests against the existing v310.34 Japanese service.
 - Official source is used as-is; only project build metadata and this documentation are local changes.
 
-Licenses remain in `mihomo-1.19.24` and `tsubasa-1.313.05`. Personal noncommercial use only; do not redistribute publicly.
+Licenses remain in `mihomo-1.19.24` and `tsubasa-1.313.71`. Personal noncommercial use only; do not redistribute publicly.
 
 ## Official multi-server addresses
 
