@@ -4,7 +4,7 @@ go 1.27.5
 
 // lastest version compatible with golang1.20
 require (
-	github.com/AFK-in-RL/tsubasa v1.313.71
+	github.com/AFK-in-RL/tsubasa v1.313.90
 	github.com/bahlo/generic-list-go v0.2.0
 	github.com/coreos/go-iptables v0.8.0
 	github.com/dlclark/regexp2 v1.12.0
@@ -120,4 +120,4 @@ require (
 // for https://github.com/golang/protobuf/issues/1704
 replace google.golang.org/protobuf => github.com/metacubex/protobuf-go v0.0.0-20260306035419-7ceee0674686
 
-replace github.com/AFK-in-RL/tsubasa => ../tsubasa-1.313.71
+replace github.com/AFK-in-RL/tsubasa => ../tsubasa-1.313.90
