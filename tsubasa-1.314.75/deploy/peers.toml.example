@@ -1,0 +1,35 @@
+# /etc/tsubasa/peers.toml: a password for each person or device (chmod 600)
+#
+#   tsubasa-tun -config /etc/tsubasa/exit.toml -peers /etc/tsubasa/peers.toml
+#
+# The same with -link ADDRESS prints a link for each. After a change: systemctl reload tsubasa-tun.
+# Nobody else is cut off by it. Up to 64 of them.
+
+[laptop]
+password = "one long random secret"
+ips = ["10.9.0.2"]                     # the addresses it may use in the tunnel
+
+[phone]
+password = "another long random secret"
+ips = ["10.9.0.3"]
+
+# One that leads to a network behind it has that network too:
+# [office]
+# password = "a third long random secret"
+# ips = ["10.9.0.4", "192.168.1.0/24"]
+
+# yamabiko as a proxy has no address in the tunnel:
+# [browser]
+# password = "a fourth long random secret"
+# ips = "none"
+
+# Somebody who uses another of your servers and only passes through this one (docs/machines.md):
+# [friend]
+# password = "a fifth long random secret"
+# to = "rome"
+
+# Shut out, with the reason for the log. Taking the section away does the same without one.
+# [old-tablet]
+# password = "the password it still has"
+# ips = ["10.9.0.9"]
+# refuse = "lost in March"
